@@ -13,6 +13,7 @@ const navItems = [
   { href: "/dashboard/customers", label: "Customers", icon: "people" },
   { href: "/dashboard/purchases", label: "Purchases", icon: "truck" },
   { href: "/dashboard/sales", label: "Sales", icon: "arrow" },
+  { href: "/pos", label: "POS", icon: "plus" },
   { href: "/dashboard/supplier-bills", label: "Supplier Bills", icon: "bill" },
 ];
 
@@ -29,10 +30,10 @@ export default function DashboardShell({ children }) {
       >
         <div className="flex h-16 items-center justify-between px-4 border-b border-slate-800 md:static">
           <div className="flex items-center gap-2">
-            <span className="brand-symbol" style={{ background: "#f59e0b", borderRadius: "0.5rem", width: "2.5rem", height: "2.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <span className="brand-symbol" style={{ background: "#059669", borderRadius: "0.5rem", width: "2.5rem", height: "2.5rem", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <Icon name="truck" size={20} />
             </span>
-            <span className="font-bold text-xl tracking-tight">Al Haroon<span className="text-amber-400">Hardware</span></span>
+            <span className="font-bold text-xl tracking-tight">Al Haroon<span className="text-emerald-400">Hardware</span></span>
           </div>
           <button
             onClick={() => setSidebarOpen(false)}
@@ -50,7 +51,7 @@ export default function DashboardShell({ children }) {
                 href={item.href}
                 className={`flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-md transition ${
                   isActive
-                    ? "bg-amber-600 text-white"
+                    ? "bg-emerald-600 text-white"
                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
                 }`}
               >
@@ -81,7 +82,7 @@ export default function DashboardShell({ children }) {
           </button>
           <div className="flex items-center gap-4">
             <span className="text-sm font-medium text-slate-500 hidden md:block">Al Haroon Hardware</span>
-            <span className="text-xs font-medium bg-amber-100 text-amber-700 px-2 py-1 rounded">Admin</span>
+            <span className="text-xs font-medium bg-emerald-100 text-emerald-700 px-2 py-1 rounded">Admin</span>
           </div>
         </header>
 

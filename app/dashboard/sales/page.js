@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { formatMoney, billStatus } from "@/lib/sale-values.mjs";
+import SearchBox from "@/app/components/SearchBox";
 
 export default function SalesPage() {
   const router = useRouter();
@@ -37,8 +38,9 @@ export default function SalesPage() {
   }, []);
 
   const filtered = sales.filter((s) => {
+    const q = searchtxt.trim().toLowerCase();
     const matchesSearch = [s.invoiceNumber, s.customerSnapshot?.name || ""].some((v) =>
-      String(v || "").toLowerCase().includes(searchtxt.toLowerCase())
+      String(v || "").toLowerCase().includes(q)
     );
     const matchesStatus =
       statusFilter === "all" ||
@@ -57,30 +59,23 @@ export default function SalesPage() {
         </div>
         <Link
           href="/dashboard/sales/add"
-          className="bg-slate-900 text-white px-4 py-2 rounded hover:bg-amber-600 transition font-medium text-sm"
+          className="bg-slate-900 text-white px-4 py-2 rounded hover:bg-emerald-600 transition font-medium text-sm"
         >
           + New Sale
         </Link>
       </div>
 
       <div className="bg-white p-6 rounded-lg shadow border border-slate-200">
-        <div className="flex flex-wrap gap-4 mb-6">
-          <div className="relative max-w-md">
-            <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-              </svg>
-            </span>
-            <input
-              type="text"
-              className="w-full border border-slate-300 rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
-              value={searchtxt}
-              onChange={(e) => setSearchtxt(e.target.value)}
-              placeholder="Search by invoice number or customer..."
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-3 mb-6">
+          <SearchBox
+            value={searchtxt}
+            onChange={setSearchtxt}
+            placeholder="Search by invoice number or customer..."
+            className="w-full max-w-md"
+          />
           <select
-            className="border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+            aria-label="Filter sales by payment status"
+            className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -89,13 +84,17 @@ export default function SalesPage() {
             <option value="partial">Partially Paid</option>
             <option value="paid">Paid</option>
           </select>
+          <p className="text-xs font-medium text-slate-500 sm:ml-auto">{filtered.length} of {sales.length}</p>
         </div>
 
         {loading ? (
           <p className="text-slate-500">Loading sales...</p>
         ) : filtered.length === 0 ? (
-          <div className="text-center py-10">
-            <p className="text-slate-500">No sales found.</p>
+          <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-10 text-center">
+            <p className="font-semibold text-slate-700">No sales found</p>
+            <p className="mt-1 text-sm text-slate-500">
+              {sales.length ? "Try a different search term or status filter." : "Create your first sale to get started."}
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -132,7 +131,7 @@ export default function SalesPage() {
                             status === "paid"
                               ? "bg-green-100 text-green-700"
                               : status === "partial"
-                                ? "bg-amber-100 text-amber-700"
+                                ? "bg-emerald-100 text-emerald-700"
                                 : "bg-red-100 text-red-700"
                           }`}
                         >
@@ -142,7 +141,7 @@ export default function SalesPage() {
                       <td className="p-3 space-y-1">
                         <Link
                           href={`/dashboard/sales/${s._id}`}
-                          className="w-full bg-amber-600 text-white py-1 px-2 rounded text-sm hover:bg-amber-700 transition block text-center"
+                          className="w-full bg-emerald-600 text-white py-1 px-2 rounded text-sm hover:bg-emerald-700 transition block text-center"
                         >
                           View Invoice
                         </Link>

@@ -24,48 +24,56 @@ export default function EditProductClient({ id }) {
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    fetchCategories();
-    fetchProduct();
-  }, [id]);
-
-  async function fetchCategories() {
-    try {
-      const res = await fetch("/api/categories", { cache: "no-store" });
-      const data = await res.json();
-      if (data.success) {
-        setCategories(data.data);
-      }
-    } catch (err) {
-      // non-fatal
-    }
-  }
-
-  async function fetchProduct() {
-    try {
-      const res = await fetch("/api/products", { cache: "no-store" });
-      const data = await res.json();
-      if (data.success) {
-        const p = data.data.find((x) => x._id === id) || null;
-        setProduct(p);
-        if (p) {
-          setForm({
-            sku: p.sku || "",
-            name: p.name || "",
-             price: p.price || "",
-             qty: p.qty ?? 0,
-             details: p.details || "",
-            cid: p.cid || "",
-            status: p.status || "active",
-            images: Array.isArray(p.images) && p.images.length > 0
-              ? [...p.images]
-            : [""],
-          });
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/categories", { cache: "no-store" });
+        const data = await res.json();
+        if (!cancelled && data.success) {
+          setCategories(data.data);
         }
+      } catch (err) {
+        // non-fatal
       }
-    } catch (err) {
-      Swal.fire("Error", err.message || "Failed to load product", "error");
-    }
-  }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/products", { cache: "no-store" });
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.success) {
+          const p = data.data.find((x) => x._id === id) || null;
+          setProduct(p);
+          if (p) {
+            setForm({
+              sku: p.sku || "",
+              name: p.name || "",
+              price: p.price || "",
+              qty: p.qty ?? 0,
+              details: p.details || "",
+              cid: p.cid || "",
+              status: p.status || "active",
+              images: Array.isArray(p.images) && p.images.length > 0
+                ? [...p.images]
+                : [""],
+            });
+          }
+        }
+      } catch (err) {
+        if (!cancelled) Swal.fire("Error", err.message || "Failed to load product", "error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
 
   function setField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -197,7 +205,7 @@ export default function EditProductClient({ id }) {
               </label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.sku}
                 onChange={(e) => setField("sku", e.target.value)}
                 placeholder="e.g. PROD-001"
@@ -210,7 +218,7 @@ export default function EditProductClient({ id }) {
               </label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.name}
                 onChange={(e) => setField("name", e.target.value)}
                 placeholder="Product name"
@@ -227,7 +235,7 @@ export default function EditProductClient({ id }) {
               type="number"
               min="0"
               step="0.01"
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.price}
               onChange={(e) => setField("price", e.target.value)}
               placeholder="0.00"
@@ -243,7 +251,7 @@ export default function EditProductClient({ id }) {
                type="number"
                min="0"
                step="1"
-               className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+               className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                value={form.qty}
                onChange={(e) => setField("qty", e.target.value)}
                placeholder="0"
@@ -255,7 +263,7 @@ export default function EditProductClient({ id }) {
                 Details
              </label>
            <textarea
-             className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+             className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
              value={form.details}
              onChange={(e) => setField("details", e.target.value)}
              placeholder="Product description"
@@ -268,7 +276,7 @@ export default function EditProductClient({ id }) {
               Category
             </label>
             <select
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.cid}
               onChange={(e) => setField("cid", e.target.value)}
               required
@@ -287,7 +295,7 @@ export default function EditProductClient({ id }) {
               Status
             </label>
             <select
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.status}
               onChange={(e) => setField("status", e.target.value)}
             >
@@ -308,7 +316,7 @@ export default function EditProductClient({ id }) {
                 <div key={index} className="flex items-center gap-2">
                   <input
                     type="text"
-                    className="flex-1 border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="flex-1 border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     value={url}
                     onChange={(e) => handleImageChange(index, e)}
                     placeholder="https://example.com/image.jpg"
@@ -338,7 +346,7 @@ export default function EditProductClient({ id }) {
             <button
               type="submit"
               disabled={saving}
-              className="flex-1 bg-slate-900 text-white py-2 rounded hover:bg-amber-600 transition font-medium disabled:opacity-50"
+              className="flex-1 bg-slate-900 text-white py-2 rounded hover:bg-emerald-600 transition font-medium disabled:opacity-50"
             >
               {saving ? "Saving..." : "Update Product"}
             </button>

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
+import SearchBox from "@/app/components/SearchBox";
+import Icon from "@/app/components/Icon";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState([]);
@@ -38,24 +40,17 @@ export default function CategoriesPage() {
     }
   }
 
-  async function handlesearch(e) {
-    const value = e.target.value;
+  function handleSearch(value) {
     setSearchtxt(value);
-
-    try {
-      const res = await fetch(`/api/categories/${encodeURIComponent(value)}`, {
-        cache: "no-store",
-      });
-      const data = await res.json();
-      if (data.success) {
-        setCategories(data.data);
-      } else {
-        Swal.fire("Error", data.error || "Failed to load categories", "error");
-      }
-    } catch (err) {
-      Swal.fire("Error", err.message || "Failed to load categories", "error");
-    }
   }
+
+  const filteredCategories = useMemo(() => {
+    const q = searchtxt.trim().toLowerCase();
+    if (!q) return categories;
+    return categories.filter((cat) =>
+      [cat.name, cat.id, cat.status].some((v) => String(v || "").toLowerCase().includes(q))
+    );
+  }, [categories, searchtxt]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -181,7 +176,7 @@ export default function CategoriesPage() {
             </label>
             <input
               type="text"
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={id}
               onChange={(e) => setId(e.target.value)}
               placeholder="Enter category ID"
@@ -194,7 +189,7 @@ export default function CategoriesPage() {
             </label>
             <input
               type="text"
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Enter category name"
@@ -206,7 +201,7 @@ export default function CategoriesPage() {
               Status
             </label>
             <select
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
             >
@@ -217,7 +212,7 @@ export default function CategoriesPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-slate-900 text-white py-2 rounded hover:bg-amber-600 transition font-medium disabled:opacity-50"
+            className="w-full bg-slate-900 text-white py-2 rounded hover:bg-emerald-600 transition font-medium disabled:opacity-50"
           >
             {loading ? "Adding..." : "Add Category"}
           </button>
@@ -226,22 +221,16 @@ export default function CategoriesPage() {
 
       <div className="bg-white p-6 rounded-lg shadow border border-slate-200">
         <h2 className="text-lg font-semibold mb-4 text-slate-900">Category List</h2>
-        <div className="relative max-w-md">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-            </svg>
-          </span>
-          <input
-            type="text"
-            className="w-full border border-slate-300 rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
-            value={searchtxt}
-            onChange={handlesearch}
-            placeholder="Search categories by name or ID..."
-          />
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <SearchBox value={searchtxt} onChange={handleSearch} placeholder="Search categories by name or ID..." className="w-full max-w-md" />
+          <p className="text-xs font-medium text-slate-500">{filteredCategories.length} of {categories.length} categories</p>
         </div>
-        {categories.length === 0 ? (
-          <p className="text-slate-500">No categories found.</p>
+        {filteredCategories.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-10 text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Icon name="category" size={22} /></span>
+            <p className="mt-3 font-semibold text-slate-700">No categories found</p>
+            <p className="mt-1 text-sm text-slate-500">{categories.length ? "Try a different search term." : "Add your first category using the form above."}</p>
+          </div>
         ) : (
           <div className="overflow-x-auto"><table className="w-full text-left border-collapse">
             <thead>
@@ -253,7 +242,7 @@ export default function CategoriesPage() {
               </tr>
             </thead>
             <tbody>
-              {categories.map((cat) => {
+              {filteredCategories.map((cat) => {
                 const isEditing = editingId === cat.id;
                 if (isEditing) {
                   return (
@@ -262,14 +251,14 @@ export default function CategoriesPage() {
                       <td className="p-3">
                         <input
                           type="text"
-                          className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                           value={editName}
                           onChange={(e) => setEditName(e.target.value)}
                         />
                       </td>
                       <td className="p-3">
                         <select
-                          className="border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                          className="border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                           value={editStatus}
                           onChange={(e) => setEditStatus(e.target.value)}
                         >
@@ -315,7 +304,7 @@ export default function CategoriesPage() {
                       <div className="flex gap-2">
                         <button
                         onClick={() => startEdit(cat)}
-                        className="bg-amber-600 text-white py-1 px-2 rounded text-sm hover:bg-amber-700 transition"
+                        className="bg-emerald-600 text-white py-1 px-2 rounded text-sm hover:bg-emerald-700 transition"
                       >
                         Edit
                       </button>

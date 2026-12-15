@@ -118,7 +118,7 @@ export async function PUT(request) {
     const updatedProduct = await Product.findByIdAndUpdate(
       id,
       updateData,
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!updatedProduct) {

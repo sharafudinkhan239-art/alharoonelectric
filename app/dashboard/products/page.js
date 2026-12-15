@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import Link from "next/link";
 import Icon from "@/app/components/Icon";
+import SearchBox from "@/app/components/SearchBox";
 import { formatMoney } from "@/lib/purchase-values.mjs";
 
 export default function ProductsPage() {
@@ -105,7 +106,7 @@ export default function ProductsPage() {
         </div>
         <Link
           href="/dashboard/products/add"
-          className="bg-slate-900 text-white px-4 py-2 rounded hover:bg-amber-600 transition font-medium text-sm"
+          className="bg-slate-900 text-white px-4 py-2 rounded hover:bg-emerald-600 transition font-medium text-sm"
         >
           <Icon name="plus" size={16} /> Add product
         </Link>
@@ -115,12 +116,34 @@ export default function ProductsPage() {
         <p className="text-slate-500">Loading products...</p>
       ) : (
         <div className="bg-white p-6 rounded-lg shadow border border-slate-200">
-          <div className="inventory-toolbar">
-            <div><h2 className="text-lg font-semibold text-slate-900">All products <span className="count-pill">{products.length}</span></h2><p className="text-xs text-slate-500 mt-1">{products.reduce((sum, product) => sum + Number(product.qty || 0), 0).toLocaleString()} units in inventory</p></div>
-            <div className="inventory-filters"><div className="search-field"><Icon name="search" size={17} /><input aria-label="Search products" type="search" placeholder="Search products or SKU..." value={search} onChange={(e) => setSearch(e.target.value)} /></div><select aria-label="Filter products by status" value={status} onChange={(e) => setStatus(e.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></select></div>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="flex items-center gap-2.5 text-lg font-semibold text-slate-900">
+                All products
+                <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">{products.length}</span>
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">{products.reduce((sum, product) => sum + Number(product.qty || 0), 0).toLocaleString()} units in inventory</p>
+            </div>
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+              <SearchBox value={search} onChange={setSearch} placeholder="Search products, SKU or category..." className="w-full sm:w-72" />
+              <select aria-label="Filter products by status" value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
+                <option value="all">All statuses</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
           </div>
           {filteredProducts.length === 0 ? (
-            <div className="empty-panel"><Icon name="box" size={30} /><h3>{products.length ? "No matching products" : "Your hardware inventory starts here"}</h3><p>{products.length ? "Try a different search or status filter." : "Add your first product to start tracking stock."}</p></div>
+            <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 text-slate-400"><Icon name="box" size={26} /></span>
+              <h3 className="mt-4 font-bold text-slate-900">{products.length ? "No matching products" : "Your hardware inventory starts here"}</h3>
+              <p className="mt-1 text-sm text-slate-500">{products.length ? "Try a different search or status filter." : "Add your first product to start tracking stock."}</p>
+              {!products.length && (
+                <Link href="/dashboard/products/add" className="mt-5 inline-block rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-emerald-700">
+                  Add your first product
+                </Link>
+              )}
+            </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -158,6 +181,7 @@ export default function ProductsPage() {
                       <td className="p-3">
                         <div className="flex gap-1">
                           {(product.images || []).slice(0, 4).map((url, i) => (
+                            // eslint-disable-next-line @next/next/no-img-element -- product images come from arbitrary remote/upload URLs; next/image would need remotePatterns for each host
                             <img
                               key={i}
                               src={url}
@@ -206,7 +230,7 @@ export default function ProductsPage() {
                       <td className="p-3 space-y-1">
                         <Link
                           href={`/dashboard/products/${product._id}/edit`}
-                          className="w-full bg-amber-600 text-white py-1 px-2 rounded text-sm hover:bg-amber-700 transition block text-center"
+                          className="w-full bg-emerald-600 text-white py-1 px-2 rounded text-sm hover:bg-emerald-700 transition block text-center"
                         >
                           Edit
                         </Link>

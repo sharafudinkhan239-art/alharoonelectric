@@ -22,22 +22,25 @@ export default function AddProductPage() {
   const router = useRouter();
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
-
-  async function fetchCategories() {
-    try {
-      const res = await fetch("/api/categories", { cache: "no-store" });
-      const data = await res.json();
-      if (data.success) {
-        setCategories(data.data);
-      } else {
-        Swal.fire("Error", data.error || "Failed to load categories", "error");
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/categories", { cache: "no-store" });
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.success) {
+          setCategories(data.data);
+        } else {
+          Swal.fire("Error", data.error || "Failed to load categories", "error");
+        }
+      } catch (err) {
+        if (!cancelled) Swal.fire("Error", err.message || "Failed to load categories", "error");
       }
-    } catch (err) {
-      Swal.fire("Error", err.message || "Failed to load categories", "error");
-    }
-  }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   function setField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -143,7 +146,7 @@ export default function AddProductPage() {
               </label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.sku}
                 onChange={(e) => setField("sku", e.target.value)}
                 placeholder="e.g. PROD-001"
@@ -156,7 +159,7 @@ export default function AddProductPage() {
               </label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.name}
                 onChange={(e) => setField("name", e.target.value)}
                 placeholder="Product name"
@@ -173,7 +176,7 @@ export default function AddProductPage() {
               type="number"
               min="0"
               step="0.01"
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.price}
               onChange={(e) => setField("price", e.target.value)}
               placeholder="0.00"
@@ -189,7 +192,7 @@ export default function AddProductPage() {
               type="number"
               min="0"
               step="1"
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.qty}
               onChange={(e) => setField("qty", e.target.value)}
               placeholder="0"
@@ -201,7 +204,7 @@ export default function AddProductPage() {
               Details
             </label>
             <textarea
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.details}
               onChange={(e) => setField("details", e.target.value)}
               placeholder="Product description"
@@ -214,7 +217,7 @@ export default function AddProductPage() {
               Category
             </label>
             <select
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.cid}
               onChange={(e) => setField("cid", e.target.value)}
               required
@@ -233,7 +236,7 @@ export default function AddProductPage() {
               Status
             </label>
             <select
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.status}
               onChange={(e) => setField("status", e.target.value)}
             >
@@ -261,6 +264,7 @@ export default function AddProductPage() {
 
                   {/* Thumbnail Preview */}
                   {previews[index] && (
+                    // eslint-disable-next-line @next/next/no-img-element -- local blob: URL preview cannot be optimized by next/image
                     <img
                       src={previews[index]}
                       alt={`Preview ${index + 1}`}
@@ -293,7 +297,7 @@ export default function AddProductPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-slate-900 text-white py-2 rounded hover:bg-amber-600 transition font-medium disabled:opacity-50"
+            className="w-full bg-slate-900 text-white py-2 rounded hover:bg-emerald-600 transition font-medium disabled:opacity-50"
           >
             {loading ? "Uploading & Adding..." : "Add Product"}
           </button>

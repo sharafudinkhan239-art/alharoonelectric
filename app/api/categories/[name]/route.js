@@ -94,7 +94,7 @@ export async function PUT(request) {
     const updatedCategory = await Category.findOneAndUpdate(
       { id },
       updateData,
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!updatedCategory) {
@@ -132,7 +132,7 @@ export async function DELETE(request) {
     const deletedCategory = await Category.findOneAndUpdate(
       { id },
       { status: "inactive" },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!deletedCategory) {

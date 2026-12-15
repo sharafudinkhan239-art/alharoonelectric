@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Swal from "sweetalert2";
 import Link from "next/link";
+import SearchBox from "@/app/components/SearchBox";
 
 export default function ContactsManager({ kind, singular, title }) {
   const [items, setItems] = useState([]);
@@ -12,6 +13,20 @@ export default function ContactsManager({ kind, singular, title }) {
   const [loading, setLoading] = useState(false);
   const [searchtxt, setSearchtxt] = useState("");
   const [editLoading, setEditLoading] = useState({});
+
+  const fetchItems = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/${kind}`, { cache: "no-store" });
+      const data = await res.json();
+      if (data.success) {
+        setItems(data.data);
+      } else {
+        Swal.fire("Error", data.error || `Failed to load ${title.toLowerCase()}`, "error");
+      }
+    } catch (err) {
+      Swal.fire("Error", err.message || `Failed to load ${title.toLowerCase()}`, "error");
+    }
+  }, [kind, title]);
 
   useEffect(() => {
     let cancelled = false;
@@ -123,7 +138,7 @@ export default function ContactsManager({ kind, singular, title }) {
 
   const filtered = items.filter((item) =>
     [item.name, item.company, item.phone, item.email].some((v) =>
-      String(v || "").toLowerCase().includes(searchtxt.toLowerCase())
+      String(v || "").toLowerCase().includes(searchtxt.trim().toLowerCase())
     )
   );
 
@@ -142,7 +157,7 @@ export default function ContactsManager({ kind, singular, title }) {
               <label className="block text-sm font-medium text-slate-700 mb-1">Name</label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder={`Enter ${singular.toLowerCase()} name`}
@@ -153,7 +168,7 @@ export default function ContactsManager({ kind, singular, title }) {
               <label className="block text-sm font-medium text-slate-700 mb-1">Company</label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.company}
                 onChange={(e) => setForm({ ...form, company: e.target.value })}
                 placeholder="Company name (optional)"
@@ -163,7 +178,7 @@ export default function ContactsManager({ kind, singular, title }) {
               <label className="block text-sm font-medium text-slate-700 mb-1">Phone</label>
               <input
                 type="text"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
                 placeholder="Phone number"
@@ -173,7 +188,7 @@ export default function ContactsManager({ kind, singular, title }) {
               <label className="block text-sm font-medium text-slate-700 mb-1">Email</label>
               <input
                 type="email"
-                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="Email address"
@@ -183,7 +198,7 @@ export default function ContactsManager({ kind, singular, title }) {
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Address</label>
             <textarea
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
               placeholder="Address"
@@ -193,7 +208,7 @@ export default function ContactsManager({ kind, singular, title }) {
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Notes</label>
             <textarea
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
               placeholder="Notes"
@@ -203,7 +218,7 @@ export default function ContactsManager({ kind, singular, title }) {
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">Status</label>
             <select
-              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
+              className="w-full border border-slate-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
             >
@@ -214,7 +229,7 @@ export default function ContactsManager({ kind, singular, title }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-slate-900 text-white py-2 rounded hover:bg-amber-600 transition font-medium disabled:opacity-50"
+            className="w-full bg-slate-900 text-white py-2 rounded hover:bg-emerald-600 transition font-medium disabled:opacity-50"
           >
             {loading ? "Adding..." : `Add ${singular}`}
           </button>
@@ -223,22 +238,12 @@ export default function ContactsManager({ kind, singular, title }) {
 
       <div className="bg-white p-6 rounded-lg shadow border border-slate-200">
         <h2 className="text-lg font-semibold mb-4 text-slate-900">{title} List</h2>
-        <div className="relative max-w-md mb-4">
-          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
-            </svg>
-          </span>
-          <input
-            type="text"
-            className="w-full border border-slate-300 rounded-lg pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
-            value={searchtxt}
-            onChange={(e) => setSearchtxt(e.target.value)}
-            placeholder={`Search ${title.toLowerCase()}...`}
-          />
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <SearchBox value={searchtxt} onChange={setSearchtxt} placeholder={`Search ${title.toLowerCase()} by name, company, phone or email...`} className="w-full max-w-md" />
+          <p className="text-xs font-medium text-slate-500">{filtered.length} of {items.length} {title.toLowerCase()}</p>
         </div>
         {filtered.length === 0 ? (
-          <p className="text-slate-500">No {title.toLowerCase()} found.</p>
+          <p className="text-slate-500">No {title.toLowerCase()} found{searchtxt ? " for this search" : ""}.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
@@ -261,7 +266,7 @@ export default function ContactsManager({ kind, singular, title }) {
                         <td className="p-3">
                           <input
                             type="text"
-                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             value={editForm.name}
                             onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                           />
@@ -269,7 +274,7 @@ export default function ContactsManager({ kind, singular, title }) {
                         <td className="p-3">
                           <input
                             type="text"
-                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             value={editForm.company}
                             onChange={(e) => setEditForm({ ...editForm, company: e.target.value })}
                           />
@@ -277,7 +282,7 @@ export default function ContactsManager({ kind, singular, title }) {
                         <td className="p-3">
                           <input
                             type="text"
-                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             value={editForm.phone}
                             onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                           />
@@ -285,14 +290,14 @@ export default function ContactsManager({ kind, singular, title }) {
                         <td className="p-3">
                           <input
                             type="email"
-                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="w-full border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             value={editForm.email}
                             onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                           />
                         </td>
                         <td className="p-3">
                           <select
-                            className="border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                            className="border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                             value={editForm.status}
                             onChange={(e) => setEditForm({ ...editForm, status: e.target.value })}
                           >
@@ -340,7 +345,7 @@ export default function ContactsManager({ kind, singular, title }) {
                         <div className="flex gap-2">
                           <button
                             onClick={() => startEdit(item)}
-                            className="bg-amber-600 text-white py-1 px-2 rounded text-sm hover:bg-amber-700 transition"
+                            className="bg-emerald-600 text-white py-1 px-2 rounded text-sm hover:bg-emerald-700 transition"
                           >
                             Edit
                           </button>

@@ -53,7 +53,7 @@ export async function PUT(request) {
     const updateData = {};
     if (name) updateData.name = name;
     if (status) updateData.status = status;
-    const updatedCategory = await Category.findOneAndUpdate({ id }, updateData, { new: true });
+    const updatedCategory = await Category.findOneAndUpdate({ id }, updateData, { returnDocument: "after" });
     if (!updatedCategory) return NextResponse.json({ success: false, error: "Category not found" }, { status: 404 });
     return NextResponse.json({ success: true, data: updatedCategory }, { status: 200 });
   } catch (error) {
@@ -69,7 +69,7 @@ export async function DELETE(request) {
     const body = await request.json();
     const { id } = body;
     if (!id) return NextResponse.json({ success: false, error: "Category ID is required" }, { status: 400 });
-    const deletedCategory = await Category.findOneAndUpdate({ id }, { status: "inactive" }, { new: true });
+    const deletedCategory = await Category.findOneAndUpdate({ id }, { status: "inactive" }, { returnDocument: "after" });
     if (!deletedCategory) return NextResponse.json({ success: false, error: "Category not found" }, { status: 404 });
     return NextResponse.json({ success: true, data: deletedCategory, message: "Category deactivated" }, { status: 200 });
   } catch (error) {

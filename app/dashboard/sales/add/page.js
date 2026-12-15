@@ -68,7 +68,7 @@ export default function AddSalePage() {
   return <div className="space-y-6 text-slate-900">
     <header><Link href="/dashboard/sales" className="text-sm underline">Back to sales</Link><h1 className="mt-2 text-2xl font-bold">New Sale</h1><p className="text-slate-600">Sell products to a customer and create an invoice. Amounts are in PKR.</p></header>
     {loading ? <p role="status">Loading customers and products...</p> : loadError ? <div role="alert" className="text-red-700">{loadError} <button onClick={() => { setLoading(true); setReload((value) => value + 1); }} className="underline">Retry</button></div> : <>
-      {(!customers.length || !products.length) && <p className="rounded border border-amber-200 bg-amber-50 p-4">An active <Link className="underline" href="/dashboard/customers">customer</Link> and at least one active <Link className="underline" href="/dashboard/products">product</Link> are required.</p>}
+      {(!customers.length || !products.length) && <p className="rounded border border-emerald-200 bg-emerald-50 p-4">An active <Link className="underline" href="/dashboard/customers">customer</Link> and at least one active <Link className="underline" href="/dashboard/products">product</Link> are required.</p>}
       <form onSubmit={submit} className="space-y-6">
         <fieldset disabled={busy || !customers.length || !products.length} className="space-y-6 disabled:opacity-60">
           <section className="grid gap-4 rounded-lg border border-slate-200 bg-white p-6 sm:grid-cols-2">
