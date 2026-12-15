@@ -14,6 +14,10 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: { default: "Al Haroon Hardware | Inventory Workspace", template: "%s | Al Haroon Hardware" },
   description: "Manage your hardware inventory, purchases, supplier bills and contacts in one workspace.",
+  icons: {
+    icon: [{ url: "/icon.webp?v=2", type: "image/webp" }],
+    apple: [{ url: "/icon.webp?v=2", type: "image/webp" }],
+  },
 };
 
 export default function RootLayout({ children }) {

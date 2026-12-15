@@ -1,0 +1,21 @@
+
+> alharoonelectric@0.1.0 dev
+> next dev
+
+▲ Next.js 16.5.1 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.102:3000
+- Environments: .env
+✓ Ready in 756ms
+✓ Running next.config.mjs took 42ms
+- Cache Components enabled
+- Partial Prefetching enabled
+
+MongoDB Atlas Co   nnected!
+ GET / 200 in 14.5s (next.js: 167ms, application-code: 14.3s)
+ GET / 200 in 399ms (next.js: 4ms, application-code: 394ms)
+ GET / 200 in 291ms (next.js: 4ms, application-code: 286ms)
+ GET / 200 in 281ms (next.js: 2ms, application-code: 278ms)
+ GET / 200 in 283ms (next.js: 2ms, application-code: 281ms)
+ GET / 200 in 282ms (next.js: 3ms, application-code: 279ms)
+ GET / 200 in 342ms (next.js: 8ms, application-code: 333ms)
