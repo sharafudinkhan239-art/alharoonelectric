@@ -6,12 +6,14 @@ import Link from "next/link";
 import Icon from "@/app/components/Icon";
 import SearchBox from "@/app/components/SearchBox";
 import { formatMoney } from "@/lib/purchase-values.mjs";
+import { exportProductsExcel, exportProductsPdf } from "./export-products";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowLoading, setRowLoading] = useState({});
+  const [exporting, setExporting] = useState("");
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
 
@@ -97,6 +99,32 @@ export default function ProductsPage() {
     [product.name, product.sku, categoryName(product.cid)].some((value) => String(value || "").toLowerCase().includes(search.trim().toLowerCase()))
   );
 
+  async function handleExport(format) {
+    if (!filteredProducts.length) {
+      Swal.fire("Nothing to export", "Add a product or adjust the search/filter first.", "info");
+      return;
+    }
+    if (exporting) return;
+    setExporting(format);
+    try {
+      const options = {
+        categoryName,
+        filename: `products-${new Date().toISOString().slice(0, 10)}`,
+        title: `Products list (${status === "all" ? "all statuses" : status})`,
+      };
+      if (format === "pdf") {
+        await exportProductsPdf(filteredProducts, options);
+      } else {
+        await exportProductsExcel(filteredProducts, options);
+      }
+      Swal.fire({ icon: "success", title: "Exported", text: `${filteredProducts.length} product(s) exported to ${format.toUpperCase()}.`, timer: 1600, showConfirmButton: false });
+    } catch (err) {
+      Swal.fire("Export failed", err.message || `Could not generate ${format.toUpperCase()} file`, "error");
+    } finally {
+      setExporting("");
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -125,6 +153,24 @@ export default function ProductsPage() {
               <p className="mt-1 text-xs text-slate-500">{products.reduce((sum, product) => sum + Number(product.qty || 0), 0).toLocaleString()} units in inventory</p>
             </div>
             <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
+              <button
+                type="button"
+                onClick={() => handleExport("pdf")}
+                disabled={Boolean(exporting) || filteredProducts.length === 0}
+                className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Icon name="bill" size={16} />
+                {exporting === "pdf" ? "Generating PDF..." : "PDF"}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleExport("excel")}
+                disabled={Boolean(exporting) || filteredProducts.length === 0}
+                className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Icon name="box" size={16} />
+                {exporting === "excel" ? "Generating Excel..." : "Excel"}
+              </button>
               <SearchBox value={search} onChange={setSearch} placeholder="Search products, SKU or category..." className="w-full sm:w-72" />
               <select aria-label="Filter products by status" value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/40">
                 <option value="all">All statuses</option>

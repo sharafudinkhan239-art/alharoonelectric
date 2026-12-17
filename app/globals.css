@@ -223,3 +223,10 @@ textarea {
 button {
   @apply bg-slate-900 text-white py-2 rounded hover:bg-emerald-600 transition font-medium disabled:opacity-50 disabled:cursor-not-allowed;
 }
+
+/* Electric ambient: hide the spark canvases when printing. */
+@media print {
+  canvas {
+    display: none !important;
+  }
+}
