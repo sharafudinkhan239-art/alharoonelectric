@@ -7,6 +7,7 @@ import Icon from "@/app/components/Icon";
 import SearchBox from "@/app/components/SearchBox";
 import { formatMoney } from "@/lib/purchase-values.mjs";
 import { exportProductsExcel, exportProductsPdf } from "./export-products";
+import ImportProductsModal from "./ImportProductsModal";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([]);
@@ -14,6 +15,7 @@ export default function ProductsPage() {
   const [loading, setLoading] = useState(false);
   const [rowLoading, setRowLoading] = useState({});
   const [exporting, setExporting] = useState("");
+  const [importOpen, setImportOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
 
@@ -132,13 +134,32 @@ export default function ProductsPage() {
           <h1 className="text-2xl font-bold text-slate-900">Products</h1>
           <p className="text-slate-600">Your hardware inventory, organized. Keep every product in view.</p>
         </div>
-        <Link
-          href="/dashboard/products/add"
-          className="bg-slate-900 text-white px-4 py-2 rounded hover:bg-emerald-600 transition font-medium text-sm"
-        >
-          <Icon name="plus" size={16} /> Add product
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-2 rounded bg-white px-4 py-2 text-sm font-medium text-slate-800 ring-1 ring-slate-300 transition hover:bg-emerald-50 hover:text-emerald-700 hover:ring-emerald-400"
+          >
+            <Icon name="box" size={16} /> Import Excel
+          </button>
+          <Link
+            href="/dashboard/products/add"
+            className="inline-flex items-center gap-2 bg-slate-900 text-white px-4 py-2 rounded hover:bg-emerald-600 transition font-medium text-sm"
+          >
+            <Icon name="plus" size={16} /> Add product
+          </Link>
+        </div>
       </div>
+
+      {importOpen && (
+        <ImportProductsModal
+          categories={categories}
+          onClose={() => setImportOpen(false)}
+          onImported={async () => {
+            await Promise.all([fetchProducts(), fetchCategories()]);
+          }}
+        />
+      )}
 
       {loading ? (
         <p className="text-slate-500">Loading products...</p>
