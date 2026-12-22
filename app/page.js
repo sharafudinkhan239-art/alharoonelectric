@@ -67,6 +67,9 @@ async function HomeContent() {
               <Link href="/contact" className="inline-flex items-center gap-2 rounded-full border border-slate-600 px-6 py-3 text-sm font-bold text-white transition hover:border-emerald-400 hover:text-emerald-300">
                 <Icon name="phone" size={16} /> Talk to an Expert
               </Link>
+              <Link href="/login?next=%2Fcontact" className="inline-flex items-center gap-2 rounded-full border border-emerald-400/60 bg-emerald-400/10 px-6 py-3 text-sm font-bold text-emerald-200 transition hover:bg-emerald-400 hover:text-slate-950">
+                <Icon name="people" size={16} /> Customer Login
+              </Link>
             </div>
             <dl className="mt-10 flex flex-wrap gap-8">
               <div>

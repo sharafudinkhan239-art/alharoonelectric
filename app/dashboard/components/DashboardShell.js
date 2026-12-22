@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/app/components/Icon";
 
 const navItems = [
@@ -15,11 +15,19 @@ const navItems = [
   { href: "/dashboard/sales", label: "Sales", icon: "arrow" },
   { href: "/pos", label: "POS", icon: "plus" },
   { href: "/dashboard/supplier-bills", label: "Supplier Bills", icon: "bill" },
+  { href: "/dashboard/messages", label: "Messages", icon: "mail" },
 ];
 
 export default function DashboardShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+
+  async function handleSignOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/login");
+    router.refresh();
+  }
 
   return (
     <div className="flex h-screen bg-slate-50 text-slate-900">
@@ -63,7 +71,7 @@ export default function DashboardShell({ children }) {
         </nav>
         <div className="mt-auto p-4 border-t border-slate-800">
           <button
-            onClick={() => setSidebarOpen(false)}
+            onClick={handleSignOut}
             className="w-full flex items-center gap-3 px-3 py-2 text-sm font-medium text-slate-300 rounded-md hover:bg-slate-800 hover:text-white transition"
           >
             <Icon name="logout" size={18} />

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Icon from "../Icon";
 import { useCart } from "./CartContext";
 
@@ -16,7 +16,45 @@ const links = [
 export default function StoreHeader() {
   const { count, setDrawerOpen } = useCart();
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [user, setUser] = useState(undefined); // undefined = checking, null = guest
+  const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = await res.json();
+        if (!cancelled) setUser(data.user || null);
+      } catch {
+        if (!cancelled) setUser(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [pathname]);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+      setUser(null);
+      setMobileOpen(false);
+      router.refresh();
+      if (pathname === "/contact") router.push("/contact");
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  const isStaff = user?.role === "admin" || user?.role === "staff";
+  const loginHref = pathname && pathname !== "/login" && pathname !== "/register"
+    ? `/login?next=${encodeURIComponent(pathname)}`
+    : "/login";
+  const registerHref = pathname && pathname !== "/login" && pathname !== "/register"
+    ? `/register?next=${encodeURIComponent(pathname)}`
+    : "/register";
 
   return (
     <header className="sticky top-0 z-50">
@@ -51,9 +89,8 @@ export default function StoreHeader() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
-                    active ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
-                  }`}
+                  className={`rounded-full px-4 py-2 text-sm font-semibold transition ${active ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-700"
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -62,9 +99,40 @@ export default function StoreHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
-            <Link href="/login" className="hidden rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700 sm:block">
-              Staff Login
-            </Link>
+            {user ? (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  href={isStaff ? "/dashboard" : "/contact"}
+                  className="rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:border-emerald-500"
+                  title={user.email}
+                >
+                  Hi, {(user.name || "Customer").split(" ")[0]}
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  disabled={signingOut}
+                  className="rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-red-300 hover:text-red-600 disabled:opacity-50"
+                >
+                  {signingOut ? "Signing out..." : "Sign out"}
+                </button>
+              </div>
+            ) : (
+              <>
+                <Link
+                  href={loginHref}
+                  className="hidden rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 sm:block"
+                >
+                  Customer Login
+                </Link>
+                <Link
+                  href="/login"
+                  className="hidden rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-500 hover:text-emerald-700 lg:block"
+                >
+                  Staff Login
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -98,16 +166,34 @@ export default function StoreHeader() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
-                    pathname === link.href ? "bg-emerald-600 text-white" : "text-slate-700 hover:bg-emerald-50"
-                  }`}
+                  className={`block rounded-xl px-4 py-2.5 text-sm font-semibold transition ${pathname === link.href ? "bg-emerald-600 text-white" : "text-slate-700 hover:bg-emerald-50"
+                    }`}
                 >
                   {link.label}
                 </Link>
               ))}
-              <Link href="/login" onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50">
-                Staff Login
-              </Link>
+              {user ? (
+                <>
+                  <Link href={isStaff ? "/dashboard" : "/contact"} onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">
+                    Hi, {user.name || "Customer"}
+                  </Link>
+                  <button type="button" onClick={handleSignOut} disabled={signingOut} className="block w-full rounded-xl px-4 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-emerald-50">
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link href={loginHref} onClick={() => setMobileOpen(false)} className="block rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white">
+                    Customer Login
+                  </Link>
+                  <Link href={registerHref} onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-emerald-50">
+                    Create Account
+                  </Link>
+                  <Link href="/login" onClick={() => setMobileOpen(false)} className="block rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-500 hover:bg-emerald-50">
+                    Staff Login
+                  </Link>
+                </>
+              )}
             </div>
           </nav>
         )}
