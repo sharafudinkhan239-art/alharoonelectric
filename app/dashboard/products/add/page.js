@@ -19,6 +19,7 @@ export default function AddProductPage() {
   });
   const [previews, setPreviews] = useState([""]); // Local thumbnail previews
   const [loading, setLoading] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -41,6 +42,48 @@ export default function AddProductPage() {
       cancelled = true;
     };
   }, []);
+
+  // Auto-fill product details via Groq when the name changes
+  useEffect(() => {
+    let cancelled = false;
+    let timer;
+    const name = form.name.trim();
+
+    if (name.length >= 2) {
+      timer = setTimeout(async () => {
+        if (cancelled) return;
+        setAiLoading(true);
+        try {
+          const res = await fetch("/api/products/ai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name }),
+          });
+          const data = await res.json();
+          if (cancelled) return;
+          if (data.success) {
+            setForm((prev) => ({
+              ...prev,
+              price: prev.price ? prev.price : String(data.price ?? ""),
+              qty: prev.qty ? prev.qty : String(data.qty ?? ""),
+              details: prev.details ? prev.details : String(data.details ?? ""),
+            }));
+          } else {
+            console.warn("AI suggestion failed:", data.error);
+          }
+        } catch (err) {
+          if (!cancelled) console.warn("AI suggestion error:", err.message);
+        } finally {
+          if (!cancelled) setAiLoading(false);
+        }
+      }, 700);
+    }
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.name]);
 
   function setField(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -165,6 +208,9 @@ export default function AddProductPage() {
                 placeholder="Product name"
                 required
               />
+              {aiLoading && (
+                <p className="mt-1 text-xs text-emerald-600 font-medium">AI filling details…</p>
+              )}
             </div>
           </div>
 
